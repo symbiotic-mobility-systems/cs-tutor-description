@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cambridge IGCSE CS 0478 — A* War Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080D16;--bg2:#0c1220;--bg3:#101828;--card:#131e30;--card2:#172235;
+  --cyan:#00E5FF;--cyan-dim:#00b8cc;--cyan-glow:#00E5FF14;--cyan-border:#00E5FF30;
+  --green:#39FF8A;--green-dim:#2dcc6e;--green-glow:#39FF8A14;--green-border:#39FF8A30;
+  --amber:#FFCC00;--amber-dim:#cc9f00;--amber-glow:#FFCC0014;--amber-border:#FFCC0030;
+  --purple:#B085FF;--purple-glow:#B085FF14;--purple-border:#B085FF30;
+  --coral:#FF6B6B;--coral-border:#FF6B6B30;
+  --harvard:#A51C30;--harvard-light:#ff4d6a;
+  --udemy:#A435F0;--udemy-light:#c084fc;
+  --igcse:#0077B6;--igcse-light:#48cae4;
+  --txt:#E2E8F0;--txt2:#8FA8C8;--txt3:#3D5A7A;
+  --line:#ffffff0c;--line2:#ffffff18;--line3:#ffffff24;
+  --mono:'JetBrains Mono',monospace;--body:'Inter',sans-serif;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+
+.mono{font-family:var(--mono)}
+h2{font-family:var(--mono);font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;line-height:1.2}
+h3{font-family:var(--mono);font-size:0.95rem;font-weight:700}
+h4{font-family:var(--mono);font-size:0.7rem;font-weight:400;letter-spacing:0.1em;text-transform:uppercase;color:var(--txt3)}
+p{color:var(--txt2);line-height:1.7}
+strong{color:var(--txt);font-weight:500}
+
+.container{max-width:1160px;margin:0 auto;padding:0 2rem}
+.container-wide{max-width:1340px;margin:0 auto;padding:0 2rem}
+section{padding:4.5rem 0}
+
+/* ── Nav ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0.85rem 2rem;background:#080D16f0;backdrop-filter:blur(20px);border-bottom:0.5px solid var(--line2)}
+.nav-logo{font-family:var(--mono);font-weight:700;font-size:0.88rem;color:var(--txt);display:flex;align-items:center;gap:10px}
+.nav-badge{background:var(--coral);color:#fff;font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:var(--r4);font-family:var(--mono)}
+.nav-links{display:flex;gap:1.75rem}
+.nav-links a{font-size:0.78rem;color:var(--txt3);font-family:var(--mono);transition:color 0.2s}
+.nav-links a:hover{color:var(--cyan);text-decoration:none}
+.nav-cta{font-family:var(--mono);font-size:0.75rem;font-weight:700;background:var(--cyan);color:var(--bg);padding:6px 14px;border-radius:var(--r4);transition:all 0.2s}
+.nav-cta:hover{background:var(--cyan-dim);text-decoration:none}
+
+/* ── Hero ── */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:72px;position:relative;overflow:hidden}
+.hero-scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,#00E5FF03 2px,#00E5FF03 4px);pointer-events:none;animation:scan 8s linear infinite}
+@keyframes scan{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 100% 80% at 50% 0%,black 20%,transparent 100%)}
+.hero-glow{position:absolute;top:0;left:30%;width:500px;height:350px;background:radial-gradient(ellipse,var(--cyan-glow) 0%,transparent 70%);pointer-events:none}
+.hero-glow2{position:absolute;top:10%;right:25%;width:300px;height:250px;background:radial-gradient(ellipse,var(--green-glow) 0%,transparent 70%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+
+.mission-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--coral);margin-bottom:1.25rem}
+.mission-tag::before{content:'▶';font-size:0.6rem}
+.mission-tag .pulse{width:6px;height:6px;border-radius:50%;background:var(--coral);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.8)}}
+
+.display{font-family:var(--mono);font-size:clamp(1.9rem,4vw,3.2rem);font-weight:700;line-height:1.1;letter-spacing:-0.025em}
+.display .cy{color:var(--cyan)}
+.display .gr{color:var(--green)}
+
+.hero-sub{font-size:0.95rem;margin:1.25rem 0 1.75rem;max-width:480px;color:var(--txt2);line-height:1.75}
+
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:2rem}
+.btn-p{font-family:var(--mono);font-weight:700;font-size:0.82rem;background:var(--cyan);color:var(--bg);padding:10px 22px;border-radius:var(--r4);transition:all 0.2s;display:inline-flex;align-items:center;gap:7px}
+.btn-p:hover{background:var(--cyan-dim);text-decoration:none;transform:translateY(-1px)}
+.btn-s{font-family:var(--mono);font-size:0.82rem;color:var(--txt2);border:0.5px solid var(--line3);padding:10px 18px;border-radius:var(--r4);transition:all 0.2s}
+.btn-s:hover{color:var(--cyan);border-color:var(--cyan-border);text-decoration:none}
+
+.hero-stream-cards{display:flex;flex-direction:column;gap:10px}
+.stream-card{background:var(--card);border:0.5px solid var(--line2);border-radius:var(--r8);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;position:relative;overflow:hidden}
+.stream-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.sc-harvard::before{background:var(--harvard-light)}
+.sc-udemy::before{background:var(--udemy-light)}
+.sc-igcse::before{background:var(--igcse-light)}
+.stream-icon{width:36px;height:36px;border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.stream-body{flex:1}
+.stream-name{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--txt);margin-bottom:2px}
+.stream-desc{font-size:0.75rem;color:var(--txt2);line-height:1.5}
+.stream-meta{font-family:var(--mono);font-size:0.68rem;margin-top:4px}
+.sc-harvard .stream-meta{color:var(--harvard-light)}
+.sc-udemy .stream-meta{color:var(--udemy-light)}
+.sc-igcse .stream-meta{color:var(--igcse-light)}
+.stream-badge{font-family:var(--mono);font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:var(--r4);flex-shrink:0;align-self:flex-start;margin-top:2px}
+.sb-h{background:#A51C3020;color:var(--harvard-light);border:0.5px solid #A51C3050}
+.sb-u{background:#A435F020;color:var(--udemy-light);border:0.5px solid #A435F050}
+.sb-i{background:#0077B620;color:var(--igcse-light);border:0.5px solid #0077B650}
+
+/* ── Section ── */
+.section-intro{max-width:640px;margin:0 auto 3rem;text-align:center}
+.section-intro h4{margin-bottom:0.6rem}
+.section-intro h2{margin-bottom:0.9rem}
+.section-intro p{font-size:0.92rem}
+
+/* ── War Room — 12 week timeline ── */
+#warroom{background:var(--bg2);border-top:0.5px solid var(--line);border-bottom:0.5px solid var(--line)}
+.time-legend{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:2rem}
+.tleg{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:0.72rem}
+.tleg-dot{width:10px;height:10px;border-radius:2px}
+.tleg-label{color:var(--txt2)}
+.weeks-grid{display:flex;flex-direction:column;gap:0}
+.week-row{display:grid;grid-template-columns:60px 1fr 1fr 1fr 140px;gap:0;border-bottom:0.5px solid var(--line);transition:background 0.15s}
+.week-row:first-child{border-radius:var(--r8) var(--r8) 0 0;overflow:hidden}
+.week-row:last-child{border-radius:0 0 var(--r8) var(--r8);overflow:hidden}
+.week-row:hover{background:var(--card2)}
+.week-row.header{background:var(--card);border-bottom:0.5px solid var(--line3)}
+.wr-cell{padding:11px 14px;font-family:var(--mono);font-size:0.74rem;border-right:0.5px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:3px}
+.wr-cell:last-child{border-right:none}
+.wc-wk{color:var(--cyan);font-weight:700}
+.wc-head{color:var(--txt3);font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase}
+.wc-cs50{color:var(--harvard-light)}
+.wc-100d{color:var(--udemy-light)}
+.wc-igcse{color:var(--igcse-light)}
+.wc-hours{color:var(--amber);font-weight:700}
+.wc-sub{color:var(--txt3);font-size:0.67rem;margin-top:2px}
+.wc-exam{background:var(--amber-glow);border:0.5px solid var(--amber-border);border-radius:var(--r4);padding:2px 6px;font-size:0.65rem;color:var(--amber);display:inline-block;margin-top:3px}
+.wc-sprint{background:#39FF8A12;border:0.5px solid var(--green-border);border-radius:var(--r4);padding:2px 6px;font-size:0.65rem;color:var(--green);display:inline-block;margin-top:3px}
+.wc-crit{background:#FF6B6B12;border:0.5px solid var(--coral-border);border-radius:var(--r4);padding:2px 6px;font-size:0.65rem;color:var(--coral);display:inline-block;margin-top:3px}
+.week-outer{background:var(--bg3);border:0.5px solid var(--line2);border-radius:var(--r12);overflow:hidden}
+
+/* ── A* Strategy ── */
+#astar{border-top:0.5px solid var(--line)}
+.astar-hero{background:var(--card);border:0.5px solid var(--cyan-border);border-radius:var(--r12);padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}
+.astar-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,var(--cyan-glow) 0%,transparent 60%);pointer-events:none}
+.astar-hero h3{font-size:1.1rem;color:var(--cyan);margin-bottom:10px;position:relative}
+.astar-hero p{position:relative;font-size:0.9rem;line-height:1.75;max-width:700px}
+.astar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.astar-card{background:var(--card);border:0.5px solid var(--line2);border-radius:var(--r8);padding:1.25rem;border-top:2px solid}
+.ac-c{border-top-color:var(--cyan)}
+.ac-g{border-top-color:var(--green)}
+.ac-a{border-top-color:var(--amber)}
+.ac-p{border-top-color:var(--purple)}
+.ac-r{border-top-color:var(--coral)}
+.astar-card h3{font-size:0.88rem;margin-bottom:8px}
+.ac-c h3{color:var(--cyan)}
+.ac-g h3{color:var(--green)}
+.ac-a h3{color:var(--amber)}
+.ac-p h3{color:var(--purple)}
+.ac-r h3{color:var(--coral)}
+.astar-card p{font-size:0.8rem;line-height:1.65}
+.astar-card ul{margin-top:8px;padding-left:1rem}
+.astar-card ul li{font-size:0.8rem;color:var(--txt2);margin-bottom:4px;line-height:1.55}
+
+/* ── Topics ── */
+#topics{background:var(--bg2);border-top:0.5px solid var(--line);border-bottom:0.5px solid var(--line)}
+.topics-split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.paper-section{background:var(--bg3);border:0.5px solid var(--line2);border-radius:var(--r12);overflow:hidden}
+.paper-header{padding:12px 16px;border-bottom:0.5px solid var(--line2);display:flex;align-items:center;justify-content:space-between}
+.paper-header h3{font-size:0.82rem}
+.ph1 h3{color:var(--cyan)}
+.ph2 h3{color:var(--green)}
+.paper-ao{font-family:var(--mono);font-size:0.65rem;padding:2px 8px;border-radius:var(--r4)}
+.ph1 .paper-ao{background:var(--cyan-glow);color:var(--cyan);border:0.5px solid var(--cyan-border)}
+.ph2 .paper-ao{background:var(--green-glow);color:var(--green);border:0.5px solid var(--green-border)}
+.topic-item{padding:11px 16px;border-bottom:0.5px solid var(--line);cursor:pointer;transition:background 0.15s}
+.topic-item:last-child{border-bottom:none}
+.topic-item:hover{background:var(--card2)}
+.ti-top{display:flex;align-items:center;gap:10px}
+.ti-num{font-family:var(--mono);font-size:0.68rem;color:var(--txt3);flex-shrink:0;width:24px}
+.ti-name{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--txt);flex:1}
+.ti-tags{display:flex;gap:4px}
+.ti-tag{font-family:var(--mono);font-size:0.6rem;padding:1px 6px;border-radius:var(--r4);border:0.5px solid}
+.tt-c{background:var(--cyan-glow);color:var(--cyan);border-color:var(--cyan-border)}
+.tt-g{background:var(--green-glow);color:var(--green);border-color:var(--green-border)}
+.tt-a{background:var(--amber-glow);color:var(--amber);border-color:var(--amber-border)}
+.tt-r{background:#FF6B6B12;color:var(--coral);border-color:var(--coral-border)}
+.tt-gr{background:#ffffff08;color:var(--txt3);border-color:var(--line2)}
+.ti-sub{font-size:0.74rem;color:var(--txt3);margin-top:3px;padding-left:34px}
+.cs50-link{font-family:var(--mono);font-size:0.68rem;color:var(--harvard-light);margin-top:3px;padding-left:34px}
+.udemy-link{font-family:var(--mono);font-size:0.68rem;color:var(--udemy-light)}
+
+/* ── Engines ── */
+.engines-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.engine-card{background:var(--card);border:0.5px solid var(--line2);border-radius:var(--r8);padding:1.25rem;border-left:2px solid;transition:border-color 0.2s}
+.engine-card:hover{border-color:var(--cyan-border)}
+.ec-c{border-left-color:var(--cyan)}
+.ec-g{border-left-color:var(--green)}
+.ec-a{border-left-color:var(--amber)}
+.ec-p{border-left-color:var(--purple)}
+.ec-r{border-left-color:var(--coral)}
+.engine-card h3{font-size:0.9rem;margin-bottom:7px}
+.ec-c h3{color:var(--cyan)}
+.ec-g h3{color:var(--green)}
+.ec-a h3{color:var(--amber)}
+.ec-p h3{color:var(--purple)}
+.ec-r h3{color:var(--coral)}
+.engine-card p{font-size:0.8rem;line-height:1.65}
+.engine-aos{display:flex;gap:5px;margin-top:8px}
+.eao{font-family:var(--mono);font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:var(--r4)}
+.eao.ao1{background:var(--cyan-glow);color:var(--cyan);border:0.5px solid var(--cyan-border)}
+.eao.ao2{background:var(--green-glow);color:var(--green);border:0.5px solid var(--green-border)}
+.eao.ao3{background:var(--amber-glow);color:var(--amber);border:0.5px solid var(--amber-border)}
+
+/* ── Tools ── */
+#tools{background:var(--bg2);border-top:0.5px solid var(--line);border-bottom:0.5px solid var(--line)}
+.tool-cat{margin-bottom:2rem}
+.tcat-label{font-family:var(--mono);font-size:0.68rem;color:var(--txt3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.tcat-label::after{content:'';flex:1;height:0.5px;background:var(--line2)}
+.tool-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.tool-card{background:var(--card);border:0.5px solid var(--line2);border-radius:var(--r8);padding:1.1rem;display:grid;grid-template-columns:38px 1fr;gap:10px;transition:border-color 0.2s}
+.tool-card:hover{border-color:var(--cyan-border)}
+.tool-card.feat{border-color:var(--cyan-border);background:#00E5FF06}
+.tool-logo{width:36px;height:36px;border-radius:var(--r4);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.tool-h{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.tool-name{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--txt)}
+.tp{font-family:var(--mono);font-size:0.6rem;font-weight:700;padding:1px 6px;border-radius:var(--r4)}
+.tp-f{background:var(--green-glow);color:var(--green);border:0.5px solid var(--green-border)}
+.tp-p{background:var(--purple-glow);color:var(--purple);border:0.5px solid var(--purple-border)}
+.tp-fx{background:var(--cyan-glow);color:var(--cyan);border:0.5px solid var(--cyan-border)}
+.tool-url{font-family:var(--mono);font-size:0.65rem;color:var(--txt3);margin-bottom:5px}
+.tool-desc{font-size:0.77rem;color:var(--txt2);line-height:1.55;margin-bottom:7px}
+.tool-chips{display:flex;gap:4px;flex-wrap:wrap}
+.chip{font-family:var(--mono);font-size:0.6rem;padding:1px 6px;border-radius:var(--r4);border:0.5px solid var(--line2);color:var(--txt3)}
+
+/* ── Daily schedule ── */
+#daily{border-top:0.5px solid var(--line)}
+.daily-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:var(--bg3);border:0.5px solid var(--line2);border-radius:var(--r12);overflow:hidden}
+.day-col{border-right:0.5px solid var(--line)}
+.day-col:last-child{border-right:none}
+.day-header{padding:10px 8px;background:var(--card);border-bottom:0.5px solid var(--line2);text-align:center}
+.day-name{font-family:var(--mono);font-size:0.75rem;font-weight:700;color:var(--txt)}
+.day-type{font-size:0.62rem;color:var(--txt3);margin-top:2px}
+.day-blocks{padding:8px}
+.day-block{border-radius:var(--r4);padding:8px;margin-bottom:6px;font-family:var(--mono);font-size:0.68rem;line-height:1.5}
+.day-block:last-child{margin-bottom:0}
+.db-h{background:var(--cyan-glow);border:0.5px solid var(--cyan-border);color:var(--cyan)}
+.db-u{background:#A435F014;border:0.5px solid #A435F040;color:var(--udemy-light)}
+.db-i{background:#0077B614;border:0.5px solid #0077B640;color:var(--igcse-light)}
+.db-p{background:var(--green-glow);border:0.5px solid var(--green-border);color:var(--green)}
+.db-r{background:#FF6B6B08;border:0.5px solid var(--coral-border);color:var(--coral)}
+.db-time{font-weight:700;margin-bottom:2px}
+.day-rest{padding:10px 8px;text-align:center}
+.day-rest p{font-size:0.72rem;color:var(--txt3)}
+
+/* ── Pseudo highlight ── */
+.pseudo-box{background:var(--bg3);border:0.5px solid var(--line2);border-radius:var(--r8);overflow:hidden;font-family:var(--mono)}
+.pb-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(--card);border-bottom:0.5px solid var(--line)}
+.pb-dots{display:flex;gap:5px}
+.pb-dot{width:8px;height:8px;border-radius:50%}
+.pb-label{font-size:0.7rem;color:var(--txt3)}
+.pb-body{padding:1.1rem 1.5rem;font-size:0.76rem;line-height:1.95}
+.ps-kw{color:var(--purple)}
+.ps-fn{color:var(--green)}
+.ps-str{color:var(--amber)}
+.ps-cmt{color:var(--txt3)}
+.ps-var{color:var(--txt)}
+.ps-num{color:var(--coral)}
+.ps-op{color:var(--cyan)}
+
+/* ── CTA ── */
+#cta{border-top:0.5px solid var(--line);background:var(--bg2)}
+.cta-inner{border:0.5px solid var(--line2);border-radius:var(--r12);padding:3.5rem;text-align:center;position:relative;overflow:hidden}
+.cta-inner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--cyan-glow) 0%,transparent 70%);pointer-events:none}
+.cta-inner h2{position:relative;margin-bottom:0.9rem}
+.cta-inner p{position:relative;margin-bottom:1.75rem;max-width:520px;margin-left:auto;margin-right:auto;font-size:0.92rem}
+.cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+.cta-note{font-family:var(--mono);font-size:0.68rem;color:var(--txt3);margin-top:1.25rem;position:relative}
+
+footer{border-top:0.5px solid var(--line);padding:1.75rem 0}
+.fi{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.fi-l{font-family:var(--mono);font-size:0.75rem;color:var(--txt3)}
+.fi-l strong{color:var(--txt2)}
+.fi-r{font-family:var(--mono);font-size:0.7rem;color:var(--txt3)}
+
+.fade-in{opacity:0;transform:translateY(16px);transition:opacity 0.5s ease,transform 0.5s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:960px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-stream-cards{display:none}
+  .topics-split{grid-template-columns:1fr}
+  .astar-grid{grid-template-columns:1fr 1fr}
+  .engines-grid{grid-template-columns:1fr}
+  .tool-cards{grid-template-columns:1fr 1fr}
+  .week-row{grid-template-columns:50px 1fr 1fr 100px}
+  .wr-cell.hide-md{display:none}
+  .daily-grid{grid-template-columns:repeat(4,1fr)}
+  .day-col.hide-sm:nth-child(n+5){display:none}
+  nav .nav-links{display:none}
+}
+@media(max-width:600px){
+  .container,.container-wide{padding:0 1.25rem}
+  section{padding:3rem 0}
+  .astar-grid{grid-template-columns:1fr}
+  .tool-cards{grid-template-columns:1fr}
+  .tool-card{grid-template-columns:1fr}
+  .tool-logo{display:none}
+  .week-row{grid-template-columns:40px 1fr 90px}
+  .wr-cell.hide-sm{display:none}
+  .daily-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">SMS CS War Room <span class="nav-badge">A* MISSION</span></div>
+  <div class="nav-links">
+    <a href="#warroom">12 Weeks</a>
+    <a href="#astar">A* Strategy</a>
+    <a href="#daily">Daily</a>
+    <a href="#topics">Topics</a>
+    <a href="#tools">Tools</a>
+  </div>
+  <a class="nav-cta" href="https://www.cambridgeinternational.org/Images/697167-2026-2028-syllabus.pdf" target="_blank">Syllabus ↗</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-scan"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="mission-tag"><span class="pulse"></span>Mission Active — Cambridge IGCSE CS 0478</div>
+        <h1 class="display">
+          A* in 12 weeks.<br>
+          <span class="cy">CS50P</span> + <span class="gr">100 Days</span><br>
+          + <span style="color:var(--igcse-light)">IGCSE</span> — unified.
+        </h1>
+        <p class="hero-sub">Three streams, one war room. Harvard's CS50P builds rigour. Angela Yu's 100 Days of Code builds real projects. The IGCSE tutor targets Paper 1 and Paper 2 A*. All three run simultaneously — integrated by a single daily schedule.</p>
+        <div class="hero-actions">
+          <a class="btn-p" href="#warroom">Open the war room ↓</a>
+          <a class="btn-s" href="#astar">A* guarantee strategy →</a>
+        </div>
+      </div>
+      <div class="hero-stream-cards">
+        <div class="stream-card sc-harvard">
+          <div class="stream-icon" style="background:#A51C3020">🎓</div>
+          <div class="stream-body">
+            <div class="stream-name">CS50's Python (CS50P)</div>
+            <div class="stream-desc">Harvard's rigorous intro to Python — functions, loops, OOP, testing, file I/O, regex. 10 weeks, problem sets that push hard.</div>
+            <div class="stream-meta">cs50.harvard.edu/python · FREE · Certificate available</div>
+          </div>
+          <span class="stream-badge sb-h">STREAM 1</span>
+        </div>
+        <div class="stream-card sc-udemy">
+          <div class="stream-icon" style="background:#A435F020">🐍</div>
+          <div class="stream-body">
+            <div class="stream-name">100 Days of Code — Python</div>
+            <div class="stream-desc">Angela Yu's 100 projects in 100 days — automation, web scraping, Flask, data science, APIs, games. 65+ hours.</div>
+            <div class="stream-meta">udemy.com · ~$15 with coupon · 100 real projects</div>
+          </div>
+          <span class="stream-badge sb-u">STREAM 2</span>
+        </div>
+        <div class="stream-card sc-igcse">
+          <div class="stream-icon" style="background:#0077B620">📋</div>
+          <div class="stream-body">
+            <div class="stream-name">IGCSE CS 0478 Socratic Tutor</div>
+            <div class="stream-desc">Knowledge Checker, Pseudocode Writer, Trace Table Driller, Binary Calculator, System Evaluator — all five engines.</div>
+            <div class="stream-meta">Papers 1 + 2 · Topics 1–10 · A* target · AO1/AO2/AO3</div>
+          </div>
+          <span class="stream-badge sb-i">STREAM 3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAR ROOM -->
+<section id="warroom">
+  <div class="container-wide">
+    <div class="section-intro fade-in">
+      <h4>The 12-week war room</h4>
+      <h2>Three streams. One schedule.</h2>
+      <p>Each week shows exactly which CS50P lecture, which 100 Days projects, which IGCSE topics, and how many hours per day — integrated so the three streams reinforce each other rather than compete.</p>
+    </div>
+    <div class="time-legend fade-in">
+      <div class="tleg"><div class="tleg-dot" style="background:var(--harvard-light)"></div><span class="tleg-label">CS50P (Harvard)</span></div>
+      <div class="tleg"><div class="tleg-dot" style="background:var(--udemy-light)"></div><span class="tleg-label">100 Days of Code</span></div>
+      <div class="tleg"><div class="tleg-dot" style="background:var(--igcse-light)"></div><span class="tleg-label">IGCSE Topics</span></div>
+      <div class="tleg"><div class="tleg-dot" style="background:var(--amber)"></div><span class="tleg-label">Intensive / exam prep</span></div>
+    </div>
+    <div class="week-outer fade-in">
+      <div class="weeks-grid">
+        <div class="week-row header">
+          <div class="wr-cell"><span class="wc-head">WK</span></div>
+          <div class="wr-cell"><span class="wc-head">CS50P — Harvard</span></div>
+          <div class="wr-cell hide-md"><span class="wc-head">100 Days of Code</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-head">IGCSE Topics</span></div>
+          <div class="wr-cell"><span class="wc-head">Daily Hours</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">01</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 0 — Functions & Variables</span><span class="wc-sub">print, input, str, int, float, variables, expressions</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 1–7 · Beginner</span><span class="wc-sub">Band name, BMI, pizza, treasure map, password generator</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 8 — Programming foundations</span><span class="wc-sub">Variables, constants, data types, assignment</span></div>
+          <div class="wr-cell"><span class="wc-hours">3.5 h/day</span><span class="wc-sub">1h CS50P · 1h 100DoC · 1.5h IGCSE tutor</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">02</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 1 — Conditionals</span><span class="wc-sub">if/elif/else, match/case, Boolean logic in code</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 8–14 · Beginner</span><span class="wc-sub">Caesar cipher, silent auction, calculator, hangman game</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 8 — Selection (IF/CASE)</span><span class="wc-sub">IF/THEN/ELSE/ENDIF, CASE/OF — Cambridge pseudocode</span></div>
+          <div class="wr-cell"><span class="wc-hours">3.5 h/day</span><span class="wc-sub">1h CS50P · 1h 100DoC · 1.5h IGCSE tutor</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">03</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 2 — Loops</span><span class="wc-sub">for, while, list comprehensions, range()</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 15–21 · Beginner</span><span class="wc-sub">Coffee machine, quiz game, blackjack, number guessing</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 8 — Iteration (FOR/WHILE/REPEAT)</span><span class="wc-sub">Trace tables drilled daily. Binary search with loops.</span></div>
+          <div class="wr-cell"><span class="wc-hours">4 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 1.5h IGCSE tutor</span><span class="wc-sprint">TRACE TABLE SPRINT</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">04</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 3 — Exceptions</span><span class="wc-sub">try/except/else/finally, raise, custom exceptions</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 22–28 · Intermediate</span><span class="wc-sub">Snake game (Turtle), Pong, turtle crossing</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 1 — Data Representation</span><span class="wc-sub">Binary, hex, two's complement. Daily conversion drills. File size calc.</span></div>
+          <div class="wr-cell"><span class="wc-hours">4 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 1.5h IGCSE tutor</span><span class="wc-crit">BINARY WEEK</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">05</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 4 — Libraries</span><span class="wc-sub">random, statistics, sys, requests, APIs</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 29–36 · Intermediate</span><span class="wc-sub">Flash card app, NATO phonetic, miles-to-km GUI, pomodoro timer</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topics 2 + 3 — Transmission + Hardware</span><span class="wc-sub">Packets, error detection, FDE cycle, CPU registers</span></div>
+          <div class="wr-cell"><span class="wc-hours">4 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 1.5h IGCSE tutor</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">06</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 5 — Unit Tests</span><span class="wc-sub">pytest, assert, test cases, edge cases, TDD mindset</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 37–44 · Intermediate</span><span class="wc-sub">Habit tracker, stock news alert, fitness tracker, birthday wisher</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topics 4 + 5 — Software + Internet</span><span class="wc-sub">OS functions, compilers vs interpreters, cybersecurity, DNS</span></div>
+          <div class="wr-cell"><span class="wc-hours">4 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 1.5h IGCSE tutor</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">07</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 6 — File I/O</span><span class="wc-sub">open, read, write, CSV, JSON, lambda, sorted, filter</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 45–55 · Intermediate+</span><span class="wc-sub">Web scraping (BeautifulSoup), automated data entry, Selenium</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topics 6 + 7 — Emerging Tech + Algorithms</span><span class="wc-sub">AI/ML concepts, robot systems. Decomposition, flowcharts, pseudocode design</span></div>
+          <div class="wr-cell"><span class="wc-hours">4.5 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 2h IGCSE tutor</span><span class="wc-sprint">ALGORITHM SPRINT</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">08</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 7 — Regular Expressions</span><span class="wc-sub">re module, patterns, groups, validation, search/sub</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 56–65 · Advanced</span><span class="wc-sub">Flask blog, email SMTP, data science with Pandas, Plotly charts</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 9 — Databases</span><span class="wc-sub">SQL SELECT/INSERT/UPDATE, WHERE, ERDs. Daily SQL drills in SQLiteOnline.</span></div>
+          <div class="wr-cell"><span class="wc-hours">4.5 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 2h IGCSE tutor</span><span class="wc-crit">SQL WEEK</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">09</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 8 — OOP</span><span class="wc-sub">Classes, __init__, methods, properties, inheritance, operators</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 66–76 · Advanced</span><span class="wc-sub">Capstone projects: REST APIs, authentication, SQLite DB web app</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Topic 10 — Boolean Logic</span><span class="wc-sub">All six gates, truth tables, Boolean expressions. Logicly circuits daily.</span></div>
+          <div class="wr-cell"><span class="wc-hours">5 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 2.5h IGCSE tutor</span><span class="wc-crit">LOGIC GATES SPRINT</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">10</span></div>
+          <div class="wr-cell"><span class="wc-cs50">Week 9 — Et Cetera</span><span class="wc-sub">set, global, constants, type hints, docstrings, mypy, argparse</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 77–86 · Professional</span><span class="wc-sub">Data science, machine learning with scikit-learn, Seaborn visualisations</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Paper 1 full mock + review</span><span class="wc-sub">Timed past paper. Full examiner feedback via tutor. Error pattern analysis.</span></div>
+          <div class="wr-cell"><span class="wc-hours">5 h/day</span><span class="wc-sub">1h CS50P · 1.5h 100DoC · 2.5h IGCSE</span><span class="wc-exam">PAPER 1 MOCK</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">11</span></div>
+          <div class="wr-cell"><span class="wc-cs50">CS50P Final Project</span><span class="wc-sub">Design, build, test, and document a Python project with README</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 87–95 · Capstone</span><span class="wc-sub">Portfolio projects: GitHub portfolio site, public API, deployment</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Paper 2 mock — full pseudocode under time</span><span class="wc-sub">Trace tables, algorithm design, SQL, Boolean logic — all under timed conditions</span></div>
+          <div class="wr-cell"><span class="wc-hours">5 h/day</span><span class="wc-sub">1.5h CS50P project · 1.5h 100DoC · 2h IGCSE</span><span class="wc-exam">PAPER 2 MOCK</span></div>
+        </div>
+        <div class="week-row">
+          <div class="wr-cell"><span class="wc-wk">12</span></div>
+          <div class="wr-cell"><span class="wc-cs50">CS50P Certificate submission</span><span class="wc-sub">Final project polish, problem set review, certificate earned</span></div>
+          <div class="wr-cell hide-md"><span class="wc-100d">Days 96–100 · Final</span><span class="wc-sub">100th project: original ambitious project for portfolio</span></div>
+          <div class="wr-cell hide-sm"><span class="wc-igcse">Full paper under exam conditions</span><span class="wc-sub">Both papers timed. All errors reviewed. Final A* confirmation run.</span></div>
+          <div class="wr-cell"><span class="wc-hours">5 h/day</span><span class="wc-sub">1h cert · 1h 100DoC finale · 3h IGCSE finals</span><span class="wc-sprint">FINAL SPRINT</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A* STRATEGY -->
+<section id="astar">
+  <div class="container">
+    <div class="section-intro fade-in">
+      <h4>The A* guarantee</h4>
+      <h2>What separates A* from A</h2>
+      <p>Most students who fail to reach A* in Paper 2 make the same five errors. These are not about knowledge gaps — they are about precision, habit, and practice volume. The war room addresses all five.</p>
+    </div>
+    <div class="astar-hero fade-in">
+      <h3>// The A* thesis for CS 0478</h3>
+      <p>Paper 2 is the battleground. AO2 is 60% of Paper 2. AO2 means: write pseudocode from scratch in a timed environment, trace an algorithm you have never seen before, construct a truth table for a three-input circuit, and write SQL with compound WHERE conditions — all in 1h 45m. The student who can do all of these with automaticity — without stopping to think about syntax — will reach A*. The student who has to think about whether it is WHILE...DO or WHILE...ENDWHILE will not. CS50P and 100 Days build the automaticity. The IGCSE tutor builds the examination discipline. The war room builds both simultaneously.</p>
+    </div>
+    <div class="astar-grid fade-in">
+      <div class="astar-card ac-c">
+        <h3>// 01. Pseudocode automaticity</h3>
+        <p>The single biggest source of dropped marks. Students who have to think about Cambridge conventions (← not =, THEN not :, NEXT i not next(i)) lose time and make errors under pressure.</p>
+        <ul>
+          <li>Write pseudocode daily — not just in IGCSE sessions but as the natural way to plan CS50P problem sets</li>
+          <li>Deliberately write solutions in Cambridge pseudocode first, then translate to Python</li>
+          <li>Target: write a FOR loop, WHILE loop, and FUNCTION in Cambridge pseudocode without hesitation by week 4</li>
+          <li>CS50P builds the logic; the tutor builds the notation; the combination builds automaticity</li>
+        </ul>
+      </div>
+      <div class="astar-card ac-g">
+        <h3>// 02. Trace tables without errors</h3>
+        <p>Cambridge regularly awards 6–8 marks to trace table questions in Paper 2. Students who lose 3 of those marks will not reach A*. Most errors come from rushing the first iteration.</p>
+        <ul>
+          <li>Practise trace tables daily in weeks 3–9 — one per day minimum</li>
+          <li>Always write the variable headings before starting</li>
+          <li>Count the number of iterations before you start filling in values</li>
+          <li>Use Thonny's step-through debugger to verify your trace against real output</li>
+          <li>Target: complete a 5-variable, 6-iteration trace table without a single error</li>
+        </ul>
+      </div>
+      <div class="astar-card ac-a">
+        <h3>// 03. Boolean logic circuits</h3>
+        <p>Topic 10 appears in Paper 2 and reliably separates A from A*. Students who can construct and simplify truth tables for three-input circuits with NAND and NOR gates are in A* territory.</p>
+        <ul>
+          <li>Build every gate in Logicly before deriving its truth table by hand</li>
+          <li>Learn De Morgan's law: NOT(A AND B) = NOT A OR NOT B</li>
+          <li>Practise converting between Boolean expression and logic gate diagram in both directions</li>
+          <li>Week 9 logic gates sprint: one circuit per day, increasingly complex</li>
+        </ul>
+      </div>
+      <div class="astar-card ac-p">
+        <h3>// 04. SQL precision</h3>
+        <p>Topic 9 SQL questions are reliably answered badly. Most students lose marks on compound WHERE conditions, correct field naming, and the difference between UPDATE and INSERT.</p>
+        <ul>
+          <li>Write SQL in SQLiteOnline daily in weeks 8–9 — not just planning queries but running them</li>
+          <li>Learn the exact Cambridge SQL syntax — SELECT, FROM, WHERE with AND/OR, ORDER BY ASC/DESC</li>
+          <li>Know the difference: INSERT INTO adds a new row; UPDATE changes an existing one</li>
+          <li>Practise ERD design alongside SQL — Cambridge often gives an ERD and asks for the query</li>
+        </ul>
+      </div>
+      <div class="astar-card ac-r">
+        <h3>// 05. Evaluation answers with conclusions</h3>
+        <p>AO3 questions (20% of each paper) ask students to evaluate and reach a conclusion. Most candidates list advantages and disadvantages but never make a recommendation — losing the final mark.</p>
+        <ul>
+          <li>Every AO3 answer must end with: "Therefore, [specific recommendation] because [most decisive reason]"</li>
+          <li>The conclusion must be consistent with the evidence given — not just a generic preference</li>
+          <li>Practise the System Evaluator engine weekly — it specifically trains the conclusion discipline</li>
+          <li>The 100 Days projects teach real-world tradeoffs that give AO3 answers authentic content</li>
+        </ul>
+      </div>
+      <div class="astar-card" style="border-top:2px solid var(--green)">
+        <h3 style="color:var(--green)">// 06. The CS50P + 100DoC multiplier</h3>
+        <p>This is the secret weapon. A student who has written 100 real Python projects and completed CS50P's problem sets brings something to the IGCSE exam that no textbook-only student has: genuine programming intuition.</p>
+        <ul>
+          <li>When they see a pseudocode problem they have never encountered, they think: "I've solved something like this in Python — let me translate it"</li>
+          <li>When they see a novel algorithm, they can trace it because they've debugged hundreds of real loops</li>
+          <li>When they write pseudocode, it is logical because they think logically from practice, not from memorised templates</li>
+          <li>This is the A* guarantee: deep real experience, not surface preparation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAILY SCHEDULE -->
+<section id="daily">
+  <div class="container">
+    <div class="section-intro fade-in">
+      <h4>The daily schedule</h4>
+      <h2>What each day looks like</h2>
+      <p>A typical week in the middle of the programme (weeks 5–9). 4–4.5 hours per day, structured so no stream takes more than 2 hours in any session. Sunday is complete rest.</p>
+    </div>
+    <div class="daily-grid fade-in">
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Monday</div><div class="day-type">Theory + Code</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-h"><div class="db-time">07:00 – 08:00</div>CS50P lecture + short exercises</div>
+          <div class="day-block db-i"><div class="db-time">08:30 – 10:00</div>IGCSE tutor — Paper 1 topic (Knowledge Checker + System Evaluator)</div>
+          <div class="day-block db-u"><div class="db-time">19:00 – 20:30</div>100 Days project — build today's project from scratch</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Tuesday</div><div class="day-type">Pseudocode + Trace</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-h"><div class="db-time">07:00 – 08:00</div>CS50P problem set — implement in Python</div>
+          <div class="day-block db-i"><div class="db-time">08:30 – 10:30</div>IGCSE tutor — Paper 2: Pseudocode Writer + Trace Table Driller</div>
+          <div class="day-block db-p"><div class="db-time">19:00 – 19:30</div>Anki review — definitions and keywords (15 min max)</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Wednesday</div><div class="day-type">Projects + SQL</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-u"><div class="db-time">07:00 – 08:30</div>100 Days project — extend yesterday's, add a feature</div>
+          <div class="day-block db-i"><div class="db-time">09:00 – 10:30</div>IGCSE — Binary arithmetic or SQL (topic-dependent week)</div>
+          <div class="day-block db-h"><div class="db-time">19:00 – 20:00</div>CS50P problem set continued or shorts</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Thursday</div><div class="day-type">Logic + Algorithms</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-h"><div class="db-time">07:00 – 08:00</div>CS50P — week's lecture deep dive, re-watch problem sections</div>
+          <div class="day-block db-i"><div class="db-time">08:30 – 10:30</div>IGCSE — Paper 2 algorithms: flowcharts, searching, sorting</div>
+          <div class="day-block db-u"><div class="db-time">19:00 – 20:30</div>100 Days — new day's project (no carry-over)</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Friday</div><div class="day-type">Mock + Review</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-i"><div class="db-time">07:00 – 08:45</div>IGCSE — timed question set (45 min) + examiner feedback review</div>
+          <div class="day-block db-u"><div class="db-time">09:15 – 10:30</div>100 Days — ambitious project (multi-day if needed)</div>
+          <div class="day-block db-r"><div class="db-time">19:00 – 20:00</div>Error review — go back over this week's mistakes</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Saturday</div><div class="day-type">Sprint Day</div></div>
+        <div class="day-blocks">
+          <div class="day-block db-h"><div class="db-time">08:00 – 09:30</div>CS50P problem set submission + peer review</div>
+          <div class="day-block db-i"><div class="db-time">10:00 – 12:00</div>IGCSE — full Paper 1 or Paper 2 question under timed conditions</div>
+          <div class="day-block db-u"><div class="db-time">14:00 – 16:00</div>100 Days — catch-up day or ambitious build</div>
+        </div>
+      </div>
+      <div class="day-col">
+        <div class="day-header"><div class="day-name">Sunday</div><div class="day-type">Rest</div></div>
+        <div class="day-rest">
+          <p style="margin-top:2rem;font-size:0.8rem;color:var(--txt3);line-height:1.7">Complete rest.<br><br>No code.<br>No IGCSE.<br><br>This is not optional.<br><br>Consolidation happens during rest, not during study.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS -->
+<section id="topics" style="background:var(--bg2);border-top:0.5px solid var(--line);border-bottom:0.5px solid var(--line)">
+  <div class="container">
+    <div class="section-intro fade-in">
+      <h4>IGCSE topics — syllabus map</h4>
+      <h2>Ten topics. Two papers. CS50P links.</h2>
+      <p>Every IGCSE topic is mapped to the CS50P week and 100 Days range where the relevant Python skills are built. The streams reinforce each other.</p>
+    </div>
+    <div class="topics-split fade-in">
+      <div class="paper-section">
+        <div class="paper-header ph1">
+          <h3>Paper 1 — Computer Systems</h3>
+          <span class="paper-ao">AO1 60% · AO2 20% · AO3 20%</span>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T1</span><span class="ti-name">Data Representation</span><div class="ti-tags"><span class="ti-tag tt-r">Binary-heavy</span><span class="ti-tag tt-c">Calc</span></div></div>
+          <div class="ti-sub">Binary/hex/denary, two's complement, ASCII/Unicode, file size, lossy/lossless compression</div>
+          <div class="cs50-link">→ CS50P Wk 0 (integers, arithmetic) · Wolfram Alpha for verification</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T2</span><span class="ti-name">Data Transmission</span><div class="ti-tags"><span class="ti-tag tt-c">AO1</span><span class="ti-tag tt-a">AO3</span></div></div>
+          <div class="ti-sub">Packets, packet switching, serial/parallel, error detection (parity, checksum, ARQ), symmetric/asymmetric encryption</div>
+          <div class="cs50-link">→ 100DoC Days 45–55 (web scraping/APIs shows real HTTP packets)</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T3</span><span class="ti-name">Hardware</span><div class="ti-tags"><span class="ti-tag tt-c">AO1</span><span class="ti-tag tt-r">FDE critical</span></div></div>
+          <div class="ti-sub">CPU: ALU, CU, PC/MAR/MDR/CIR/ACC registers, address/data/control buses. FDE cycle. Cores, cache, clock. Storage types. Embedded systems.</div>
+          <div class="cs50-link">→ CS50P Wk 4 (libraries/requests mirrors how CPU fetches instructions)</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T4</span><span class="ti-name">Software</span><div class="ti-tags"><span class="ti-tag tt-c">AO1</span><span class="ti-tag tt-a">Compare</span></div></div>
+          <div class="ti-sub">OS functions, system vs application software, compiler vs interpreter, utility software</div>
+          <div class="cs50-link">→ CS50P execution model (interpreter vs compiled) is lived experience here</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T5</span><span class="ti-name">The Internet and Its Uses</span><div class="ti-tags"><span class="ti-tag tt-c">AO1</span><span class="ti-tag tt-a">AO3</span></div></div>
+          <div class="ti-sub">DNS, HTTP/HTTPS, URLs, cybersecurity threats (malware, phishing, brute force), countermeasures, cloud computing</div>
+          <div class="cs50-link">→ 100DoC Days 45–55 (requests/Selenium shows real HTTP in action)</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T6</span><span class="ti-name">Automated and Emerging Tech</span><div class="ti-tags"><span class="ti-tag tt-a">AO3-heavy</span></div></div>
+          <div class="ti-sub">AI, machine learning, neural networks, robotics, autonomous vehicles, ethical implications, impact on society</div>
+          <div class="cs50-link">→ 100DoC Days 77–86 (scikit-learn ML is real AO2 evidence for AO3 answers)</div>
+        </div>
+      </div>
+      <div class="paper-section">
+        <div class="paper-header ph2">
+          <h3>Paper 2 — Algorithms, Programming and Logic</h3>
+          <span class="paper-ao">AO1 20% · AO2 60% · AO3 20%</span>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T7</span><span class="ti-name">Algorithm Design</span><div class="ti-tags"><span class="ti-tag tt-g">AO2</span><span class="ti-tag tt-r">A* zone</span></div></div>
+          <div class="ti-sub">Decomposition, abstraction, flowcharts (Cambridge symbols), pseudocode design, bubble/merge sort, linear/binary search, test data types</div>
+          <div class="cs50-link">→ CS50P all weeks (algorithm thinking) · Plan every CS50P solution in pseudocode first</div>
+          <div class="udemy-link">→ 100DoC Days 29–44 (sorting/searching in practice)</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T8</span><span class="ti-name">Programming</span><div class="ti-tags"><span class="ti-tag tt-g">AO2</span><span class="ti-tag tt-r">Highest demand</span></div></div>
+          <div class="ti-sub">Variables, constants, types, selection (IF/CASE), iteration (FOR/WHILE/REPEAT), procedures, functions, arrays (1D/2D), file handling, string manipulation, debugging</div>
+          <div class="cs50-link">→ CS50P Weeks 0–8 maps exactly. Every week builds another construct.</div>
+          <div class="udemy-link">→ 100DoC Days 1–100 — all projects test these constructs in real contexts</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T9</span><span class="ti-name">Databases</span><div class="ti-tags"><span class="ti-tag tt-g">AO2</span><span class="ti-tag tt-c">SQL</span></div></div>
+          <div class="ti-sub">Tables, primary/foreign keys, relationships, ERDs (one-to-many, many-to-many), SQL: SELECT/INSERT/UPDATE/DELETE with WHERE, ORDER BY, AND/OR</div>
+          <div class="cs50-link">→ CS50P Week 6 (file I/O) and Week 4 (libraries/CSV) build data thinking</div>
+          <div class="udemy-link">→ 100DoC Days 56–65 (Flask + SQLite builds real database experience)</div>
+        </div>
+        <div class="topic-item">
+          <div class="ti-top"><span class="ti-num">T10</span><span class="ti-name">Boolean Logic</span><div class="ti-tags"><span class="ti-tag tt-g">AO2</span><span class="ti-tag tt-r">Visual gap</span></div></div>
+          <div class="ti-sub">AND/OR/NOT/NAND/NOR/XOR gates, symbols and truth tables, Boolean expressions from circuits, 2 and 3-input truth tables, De Morgan's law</div>
+          <div class="cs50-link">→ CS50P Week 1 (Conditionals — and/or/not in Python is Boolean logic in code)</div>
+          <div class="udemy-link">→ Use Logicly and CircuitVerse for visual circuit building — required tool</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINES -->
+<section id="engines">
+  <div class="container">
+    <div class="section-intro fade-in">
+      <h4>Five learning engines</h4>
+      <h2>Designed for this syllabus</h2>
+      <p>Each engine targets a specific A* gap. CS50P and 100 Days feed into every engine — the tutor evaluates what the courses build.</p>
+    </div>
+    <div class="engines-grid fade-in">
+      <div class="engine-card ec-c">
+        <h3>// Engine 1 — Knowledge Checker</h3>
+        <p>Cold recall of Paper 1 definitions, descriptions, and explanations. Cambridge markers check for specific keywords. "ALU performs arithmetic and logical operations" — all three words required. The tutor flags missing keywords precisely, then Socratically probes why they were missing. Runs at the start of every session.</p>
+        <div class="engine-aos"><span class="eao ao1">AO1</span></div>
+      </div>
+      <div class="engine-card ec-g">
+        <h3>// Engine 2 — Pseudocode Writer</h3>
+        <p>The student writes a solution in Cambridge pseudocode. The tutor evaluates: syntax (← not =, THEN not :, ENDWHILE/ENDIF/ENDFUNCTION), logic (correct conditions, off-by-one errors), and structure. Errors trigger Socratic questions — not corrections. The CS50P work means students think algorithmically. The engine ensures the notation matches Cambridge's exact conventions.</p>
+        <div class="engine-aos"><span class="eao ao2">AO2</span></div>
+      </div>
+      <div class="engine-card ec-a">
+        <h3>// Engine 3 — Trace Table Driller</h3>
+        <p>The tutor presents pseudocode and asks the student to complete a trace table. "What is the value of count after iteration 3?" — waits — "You said 4. Let's check: what does line 2 do in iteration 3?" The most consistently lost marks in Paper 2. Drilled daily in weeks 3–9. Verified against Thonny's step-through debugger on weekends.</p>
+        <div class="engine-aos"><span class="eao ao2">AO2</span></div>
+      </div>
+      <div class="engine-card ec-p">
+        <h3>// Engine 4 — Binary and Logic Calculator</h3>
+        <p>For Topic 1: binary/hex conversions, two's complement, binary shifts, file size calculations — all worked step by step. For Topic 10: truth table construction, Boolean expression to circuit diagram translation, De Morgan's simplification. Every intermediate step evaluated. Wolfram Alpha used to verify final answers.</p>
+        <div class="engine-aos"><span class="eao ao1">AO1</span><span class="eao ao2">AO2</span></div>
+      </div>
+      <div class="engine-card ec-r">
+        <h3>// Engine 5 — System Evaluator</h3>
+        <p>Scenario-based AO3 questions: "A hospital needs to store 50TB of rarely-accessed patient records. Recommend a storage type and justify your choice." The tutor then counter-argues: "What are the risks of magnetic storage in a hospital environment? Would your recommendation change if the records needed to be accessed remotely?" Trains the conclusion discipline that earns AO3 marks.</p>
+        <div class="engine-aos"><span class="eao ao3">AO3</span></div>
+      </div>
+      <div class="engine-card" style="border-left:2px solid var(--green)">
+        <h3 style="color:var(--green)">// Engine 6 — Code Translator</h3>
+        <p>A war room exclusive. The student solves a problem in Python (CS50P or 100 Days style), then immediately translates it into Cambridge pseudocode. The tutor evaluates the translation — checking that all Python-specific idioms are replaced with Cambridge constructs. This is how CS50P and 100 Days directly feed the IGCSE Paper 2 engine. Runs every Wednesday in the schedule.</p>
+        <div class="engine-aos"><span class="eao ao2">AO2</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem" class="fade-in">
+      <div class="pseudo-box">
+        <div class="pb-bar">
+          <div class="pb-dots"><div class="pb-dot" style="background:#FF6B6B"></div><div class="pb-dot" style="background:#FFCC00"></div><div class="pb-dot" style="background:#39FF8A"></div></div>
+          <span class="pb-label">Engine 6 in action — Python → Cambridge pseudocode translation</span>
+          <span style="font-family:var(--mono);font-size:0.68rem;color:var(--txt3)">Wednesday session · AO2</span>
+        </div>
+        <div class="pb-body">
+          <div><span class="ps-cmt"># Student's Python (from CS50P or 100 Days):</span></div>
+          <div><span class="ps-kw">def</span> <span class="ps-fn">linear_search</span>(<span class="ps-var">arr</span>, <span class="ps-var">target</span>):</div>
+          <div>&nbsp;&nbsp;<span class="ps-kw">for</span> <span class="ps-var">i</span>, <span class="ps-var">val</span> <span class="ps-kw">in</span> <span class="ps-fn">enumerate</span>(<span class="ps-var">arr</span>):</div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ps-kw">if</span> <span class="ps-var">val</span> <span class="ps-op">==</span> <span class="ps-var">target</span>: <span class="ps-kw">return</span> <span class="ps-var">i</span></div>
+          <div>&nbsp;&nbsp;<span class="ps-kw">return</span> <span class="ps-op">-</span><span class="ps-num">1</span></div>
+          <div>&nbsp;</div>
+          <div><span class="ps-cmt">// Tutor asks: "Translate to Cambridge pseudocode using FOR, IF/THEN/ENDIF, FUNCTION/ENDFUNCTION"</span></div>
+          <div>&nbsp;</div>
+          <div><span class="ps-cmt">// Student writes (correct):</span></div>
+          <div><span class="ps-kw">FUNCTION</span> <span class="ps-fn">LinearSearch</span>(<span class="ps-var">arr</span> : <span class="ps-kw">ARRAY</span> <span class="ps-kw">OF</span> INTEGER, <span class="ps-var">target</span> : INTEGER) <span class="ps-kw">RETURNS</span> INTEGER</div>
+          <div>&nbsp;&nbsp;<span class="ps-kw">FOR</span> <span class="ps-var">i</span> <span class="ps-op">←</span> <span class="ps-num">0</span> <span class="ps-kw">TO</span> <span class="ps-fn">LENGTH</span>(<span class="ps-var">arr</span>) <span class="ps-op">-</span> <span class="ps-num">1</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ps-kw">IF</span> <span class="ps-var">arr</span>[<span class="ps-var">i</span>] <span class="ps-op">=</span> <span class="ps-var">target</span> <span class="ps-kw">THEN</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ps-kw">RETURN</span> <span class="ps-var">i</span></div>
+          <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="ps-kw">ENDIF</span></div>
+          <div>&nbsp;&nbsp;<span class="ps-kw">NEXT</span> <span class="ps-var">i</span></div>
+          <div>&nbsp;&nbsp;<span class="ps-kw">RETURN</span> <span class="ps-op">-</span><span class="ps-num">1</span></div>
+          <div><span class="ps-kw">ENDFUNCTION</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools" style="background:var(--bg2);border-top:0.5px solid var(--line);border-bottom:0.5px solid var(--line)">
+  <div class="container">
+    <div class="section-intro fade-in">
+      <h4>Complete toolkit</h4>
+      <h2>Every tool for every gap</h2>
+      <p>Twelve tools selected for specific gaps — from running real Python to drawing logic gate circuits to verifying binary conversions. Rated by criticality to A*.</p>
+    </div>
+
+    <div class="tool-cat fade-in">
+      <div class="tcat-label">// Critical — without these, Paper 2 A* is not achievable</div>
+      <div class="tool-cards">
+        <div class="tool-card feat">
+          <div class="tool-logo" style="background:var(--green-glow)">▶</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Replit</div><span class="tp tp-fx">Free + Teams</span></div>
+            <div class="tool-url">replit.com · Free / Teams from $7/mo</div>
+            <div class="tool-desc">Run Python in the browser. Every CS50P problem set and every 100 Days project runs here. Zero setup. The Engine 6 Code Translator uses Replit to verify that the Python solution works before translating to pseudocode.</div>
+            <div class="tool-chips"><span class="chip">Python</span><span class="chip">Browser IDE</span><span class="chip">CS50P</span><span class="chip">100DoC</span></div>
+          </div>
+        </div>
+        <div class="tool-card feat">
+          <div class="tool-logo" style="background:#2dcc6e18">🐛</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Thonny</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">thonny.org · Free, open source</div>
+            <div class="tool-desc">Python IDE with step-through debugger. Shows every variable's value after every line — the real-world implementation of a trace table. Saturday weekend sessions: run the week's pseudocode problems in Thonny to verify your trace tables against actual output.</div>
+            <div class="tool-chips"><span class="chip">Debugger</span><span class="chip">Trace table verification</span><span class="chip">Variable inspector</span></div>
+          </div>
+        </div>
+        <div class="tool-card feat">
+          <div class="tool-logo" style="background:var(--purple-glow)">◆</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Logicly</div><span class="tp tp-fx">Free trial + $10</span></div>
+            <div class="tool-url">logic.ly · $10 one-off desktop</div>
+            <div class="tool-desc">Visual logic gate simulator. Build AND/OR/NOT/NAND/NOR/XOR circuits, wire them, and see truth tables update in real time. Topic 10 A* requires fluency with all six gates and three-input circuits. Build every circuit in Logicly before deriving its truth table by hand.</div>
+            <div class="tool-chips"><span class="chip">All six gates</span><span class="chip">Truth tables</span><span class="chip">Topic 10</span><span class="chip">Visual</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-cat fade-in">
+      <div class="tcat-label">// CS50P and 100 Days course tools</div>
+      <div class="tool-cards">
+        <div class="tool-card">
+          <div class="tool-logo" style="background:#A51C3018">🎓</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">CS50.ai (Duck)</div><span class="tp tp-f">Free for CS50 students</span></div>
+            <div class="tool-url">cs50.ai · Free for enrolled students</div>
+            <div class="tool-desc">CS50's own AI assistant — a rubber duck that asks Socratic questions rather than giving answers. The philosophy is identical to the SMS tutor. Use for CS50P problem sets when stuck: it will ask questions, not give code. Never use ChatGPT or Copilot for CS50P problem sets — it defeats the purpose and CS50 detects it.</div>
+            <div class="tool-chips"><span class="chip">Socratic</span><span class="chip">CS50P only</span><span class="chip">Problem sets</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:#A435F018">🐍</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">PyCharm Community</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">jetbrains.com/pycharm · Free Community Edition</div>
+            <div class="tool-desc">The IDE Angela Yu uses in 100 Days. More powerful than Replit for local development — autocomplete, refactoring, integrated debugger. Use for 100 Days projects from day 30 onwards when projects become multi-file. Free Community Edition is sufficient for all IGCSE and 100 Days work.</div>
+            <div class="tool-chips"><span class="chip">Local IDE</span><span class="chip">100DoC</span><span class="chip">Autocomplete</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--green-glow)">🐙</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">GitHub + Copilot</div><span class="tp tp-f">Free for students</span></div>
+            <div class="tool-url">github.com/education · Free with student email</div>
+            <div class="tool-desc">Version control is non-negotiable from day one. Every CS50P problem set and 100 Days project goes in a GitHub repo — this builds the portfolio. GitHub Copilot is free for students via GitHub Education. Use Copilot only for debugging after genuine attempts — never for generating initial solutions.</div>
+            <div class="tool-chips"><span class="chip">Portfolio</span><span class="chip">Version control</span><span class="chip">Copilot for debugging</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-cat fade-in">
+      <div class="tcat-label">// IGCSE-specific tools</div>
+      <div class="tool-cards">
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--cyan-glow)">📐</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">draw.io</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">draw.io · Free browser and desktop</div>
+            <div class="tool-desc">Flowcharts (Topic 7) and entity-relationship diagrams (Topic 9). Use Cambridge's exact flowchart symbols — terminal, process, decision, input/output. Draw every algorithm the tutor describes before writing the pseudocode version. ERDs for database design: entities, attributes, relationships.</div>
+            <div class="tool-chips"><span class="chip">Flowcharts</span><span class="chip">ERDs</span><span class="chip">Topics 7 and 9</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--green-glow)">🔢</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">SQLiteOnline</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">sqliteonline.com · Free browser</div>
+            <div class="tool-desc">Write and run SQL immediately in the browser. Cambridge SQL syntax (SELECT, FROM, WHERE with AND/OR, ORDER BY, INSERT INTO, UPDATE) drilled daily in week 8. Run every query the tutor asks you to write — see the actual output before comparing with expected results.</div>
+            <div class="tool-chips"><span class="chip">SQL live</span><span class="chip">Topic 9</span><span class="chip">WHERE/ORDER BY</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--amber-glow)">⚡</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">CircuitVerse</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">circuitverse.org · Free browser</div>
+            <div class="tool-desc">More powerful than Logicly — builds complex multi-gate circuits and auto-generates truth tables. After building a circuit, use CircuitVerse's truth table generator to compare with your manually derived table. The gap between your manual derivation and the auto-generated table is exactly where learning happens.</div>
+            <div class="tool-chips"><span class="chip">Complex circuits</span><span class="chip">Auto truth tables</span><span class="chip">Topic 10</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-cat fade-in">
+      <div class="tcat-label">// Knowledge retention and binary arithmetic</div>
+      <div class="tool-cards">
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--amber-glow)">🃏</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Anki</div><span class="tp tp-f">Free</span></div>
+            <div class="tool-url">apps.ankiweb.net · Free desktop and Android, $24.99 iOS</div>
+            <div class="tool-desc">Spaced repetition for Paper 1 AO1 definitions. Cambridge keywords for definitions, component functions, protocol names, storage characteristics. 15 minutes every Tuesday and Thursday evening. Never more — Anki is supplementary to Socratic learning, not a replacement for it. Pre-made IGCSE CS decks available on AnkiWeb.</div>
+            <div class="tool-chips"><span class="chip">Paper 1</span><span class="chip">AO1 definitions</span><span class="chip">15 min/day max</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--cyan-glow)">⚡</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Wolfram Alpha</div><span class="tp tp-fx">Free + Pro $7.99/mo</span></div>
+            <div class="tool-url">wolframalpha.com · Free tier sufficient</div>
+            <div class="tool-desc">Binary-to-hex conversions, two's complement calculations, and file size arithmetic verification. Always work by hand first (the tutor evaluates the method Socratically), then verify the final answer. The free tier handles all Topic 1 calculations. Pro is not needed for IGCSE level.</div>
+            <div class="tool-chips"><span class="chip">Binary/hex</span><span class="chip">Two's complement</span><span class="chip">File size</span><span class="chip">Topic 1</span></div>
+          </div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo" style="background:var(--purple-glow)">🔍</div>
+          <div>
+            <div class="tool-h"><div class="tool-name">Perplexity AI</div><span class="tp tp-fx">Free + Pro $20/mo</span></div>
+            <div class="tool-url">perplexity.ai · Free tier</div>
+            <div class="tool-desc">Research tool for Topic 6 (emerging technologies). Cambridge AO3 questions about AI, machine learning, and automation require current real-world examples. Perplexity searches for current, cited information — far more reliable than asking an LLM to recall facts. Also useful for finding Cambridge examiner reports and mark scheme patterns.</div>
+            <div class="tool-chips"><span class="chip">Topic 6</span><span class="chip">AI research</span><span class="chip">Examiner reports</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner fade-in">
+      <h2>Mission briefing complete.</h2>
+      <p>Three streams. Twelve weeks. One schedule. The war room is designed to guarantee A* in IGCSE CS 0478 while building the real Python skills to work on any project that follows.</p>
+      <div class="cta-btns">
+        <a class="btn-p" href="https://cs50.harvard.edu/python/" target="_blank">Start CS50P free ↗</a>
+        <a class="btn-s" href="https://www.udemy.com/course/100-days-of-code/" target="_blank">100 Days of Code ↗</a>
+        <a class="btn-s" href="https://symbiotic-mobility-systems.github.io/sms-english-tutor/" target="_blank">SMS English Tutor ↗</a>
+      </div>
+      <div class="cta-note"># Cambridge IGCSE Computer Science 0478 · War Room · Syllabus 2026–2028</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="fi">
+      <div class="fi-l"><strong>SMS Cambridge War Room</strong> — CS 0478 · CS50P · 100 Days of Code</div>
+      <div class="fi-r">// Three streams · 12 weeks · A* guaranteed by depth of practice</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}});
+},{threshold:0.07});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
